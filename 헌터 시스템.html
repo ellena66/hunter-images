@@ -541,7 +541,6 @@ h2.ttl{margin:0 0 10px;font:400 20px "Orbit",sans-serif;display:flex;align-items
 
   <section id="v-retry" class="win sim" hidden>
     <h2 class="ttl">오답</h2>
-    <p class="sub">학습·기출 게이트가 닫히면 같은 날 열립니다.</p>
     <div id="stlist-retry" class="g2"></div>
   </section>
 
@@ -556,7 +555,6 @@ h2.ttl{margin:0 0 10px;font:400 20px "Orbit",sans-serif;display:flex;align-items
 
   <section id="v-exam" class="win sim" hidden>
     <h2 class="ttl">기출</h2>
-    <p class="sub">기출 문제가 몬스터로 나옵니다. 학습 게이트와 같은 방식으로 열리고 닫힙니다.</p>
     <div id="stlist-exam" class="g2"></div>
   </section>
 
@@ -1742,7 +1740,7 @@ const renderQuestsAndStudy=()=>{
   const rvs=[...(STATE.reviews||[])].sort((a,b)=>a.next<b.next?-1:1);
   $('rvlist').innerHTML=rvs.length?rvs.map(r=>{const k=dn(r.next);return `<div class="rv${k<=0?' due':''}"><div><b>${esc(r.subj)} · ${esc(r.ch)}</b><br><small>${r.stage}단계 · 다음 복습 ${md({d:r.next})}</small></div><span>${k<0?'밀림 '+(-k)+'일':k===0?'오늘':'D-'+k}</span><div class="stp">${Array.from({length:8},(_,i)=>`<i class="${i<r.stage?'on':''}"></i>`).join('')}</div></div>`}).join(''):'<div class="empty">복습할 항목이 없습니다. 학습 게이트를 완료하면 복습 일정이 자동으로 붙습니다.</div>';
 
-  const NOTICE={study:'',retry:'학습·기출 게이트가 닫히면 같은 날 열립니다.',review:'학습 범위 전체에서 출제된 보스가 한 마리 출현합니다. 문제를 한 판에서 100% 모두 맞혀야 추출됩니다.',exam:'기출 문항마다 몬스터가 한 마리씩 출현합니다.'};
+  const NOTICE={study:'',retry:'',review:'학습 범위 전체에서 출제된 보스가 한 마리 출현합니다. 문제를 한 판에서 100% 모두 맞혀야 추출됩니다.',exam:'기출 문항마다 몬스터가 한 마리씩 출현합니다.'};
   const KIND_NM={study:'학습',retry:'오답',wrong:'오답',review:'복습',exam:'기출',학습:'학습',오답:'오답',복습:'복습',기출:'기출'};
   const GATE_GOLD={E:40,D:60,C:80,B:120,A:160,S:200};
   const BOARD=GATES.filter(g=>g.reg&&g.st!=='done').map(g=>({d:regMD(g.reg),gr:g.gr,st:g.st,fn:famOf(g.subj),fc:famColor(g.subj),k:KIND_NM[g.kind]||g.kind||'',rw:g.kind==='review'?'금화 350G · B~S급 상자 2개':(GATE_GOLD[g.gr]?`금화 ${GATE_GOLD[g.gr]}G`:'등급 판정 후 표시'),t:`${g.subj}/${g.ch} 게이트가 열렸습니다.`,b:NOTICE[g.kind]||''}));

@@ -1674,7 +1674,7 @@ const trustMeta=p=>{
 };
 const qRow=(p,q,nm=true)=>{
   const col=QTYPE_C[q.kind]||'#8fa3c0';
-  return `<div class="rec">${nm?`<span class="rn">${esc(p.name)}</span>`:''}<div class="qhead"><span class="qlab" style="color:${col};border-color:${col}">${esc(q.kind)}</span><b>${esc(q.nm)}</b></div><div class="qdesc">${esc(q.cond)}</div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px"><dl class="meta">${q.lim?`<dt>제한</dt><dd>${esc(q.lim)}</dd>`:''}${q.prog?`<dt>진행</dt><dd>${esc(q.prog)}</dd>`:''}</dl><dl class="meta"><dt>보상</dt><dd>${esc(q.reward)}</dd></dl></div></div>`;
+  return `<div class="rec">${nm?`<span class="rn">${esc(p.name)}</span>`:''}<div class="qhead"><span class="qlab" style="color:${col};border-color:${col}">${esc(q.kind)}</span><b>${esc(q.nm)}</b></div><div class="qdesc">${esc(q.cond)}</div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px"><dl class="meta">${q.lim?`<dt>제한</dt><dd>${esc(q.lim)}</dd>`:''}${q.prog?`<dt>진행</dt><dd>${esc(q.prog)}</dd>`:''}${q.acc?`<dt>수락</dt><dd>${esc(q.acc)}</dd>`:''}</dl><dl class="meta"><dt>보상</dt><dd>${esc(q.reward)}</dd></dl></div></div>`;
 };
 const qOpen=p=>(p.quests||[]).filter(q=>q.kind!=='매주 월요일'&&!q.accepted&&!q.done&&!q.weeklyDone);
 
@@ -1724,11 +1724,11 @@ const renderQuestsAndStudy=()=>{
   const pend=(STATE.npcs||[]).flatMap(p=>qOpen(p).map(q=>qRow(p,q)));
   $('qnpc').innerHTML=(nq.length?`<div class="recs">${nq.join('')}</div>`:'<div class="closed">진행 중인 인물 의뢰가 없습니다.</div>');
 
-  const GATES=(STATE.gates||[]).map(g=>{const copyG={...g};if(copyG.st==='open'&&copyG.reg<td)copyG.st=(-dn(copyG.reg)>=2)?'crisis':'brk';return copyG});
+  const GATES=(STATE.gates||[]).map(g=>{const copyG={...g};if(copyG.kind==='wrong')copyG.kind='retry';if(copyG.st==='open'&&copyG.reg<td)copyG.st=(-dn(copyG.reg)>=2)?'crisis':'brk';return copyG});
   const ST_NM={half:'중단',open:'진행',brk:'브레이크',crisis:'위기',wait:'대기',done:'완료'};
   const GATE_SIDE={study:'',retry:'틀린 몬스터 재도전',review:'보스 1마리 · 100% 정답',exam:'기출 몬스터 출현'};
   const regMD=r=>{const[,m,d]=r.split('-');return `${+m}/${+d}`};
-  const byKind=k=>GATES.filter(g=>g.kind===k).sort((a,b)=>a.reg<b.reg?-1:a.reg>b.reg?1:(a.subj.localeCompare(b.subj,'ko')||a.ch.localeCompare(b.ch,'ko')));
+  const byKind=k=>GATES.filter(g=>g.kind===k&&g.st!=='done').sort((a,b)=>a.reg<b.reg?-1:a.reg>b.reg?1:(a.subj.localeCompare(b.subj,'ko')||a.ch.localeCompare(b.ch,'ko')));
   const gRow=g=>{const fc=famColor(g.subj),fn=famOf(g.subj);return `<div class="gt ${g.st}"><div class="gcol"><span class="qlab"${g.gr?` style="color:${GRADE_C[g.gr]};border-color:${GRADE_C[g.gr]}"`:''}>${regMD(g.reg)}</span>${fn?`<em class="fam" style="color:${fc};border-color:${fc}">${esc(fn)}</em>`:''}</div><div><b>${esc(g.subj)}${GATE_SIDE[g.kind]?`<small class="gd">${esc(GATE_SIDE[g.kind])}</small>`:''}</b><small>${esc(g.ch)}</small></div><span class="stg">${ST_NM[g.st]}</span><div class="bar" title="진행 ${g.pct||0}%"><i style="width:${g.pct||0}%"></i></div><em class="pc">${g.pct||0}%</em></div>`};
   const fillKind=(id,k,empty)=>{const L=byKind(k);$(id).innerHTML=L.length?L.map(gRow).join(''):`<div class="empty">${empty}</div>`};
 
@@ -1742,8 +1742,9 @@ const renderQuestsAndStudy=()=>{
   $('rvlist').innerHTML=rvs.length?rvs.map(r=>{const k=dn(r.next);return `<div class="rv${k<=0?' due':''}"><div><b>${esc(r.subj)} · ${esc(r.ch)}</b><br><small>${r.stage}단계 · 다음 복습 ${md({d:r.next})}</small></div><span>${k<0?'밀림 '+(-k)+'일':k===0?'오늘':'D-'+k}</span><div class="stp">${Array.from({length:8},(_,i)=>`<i class="${i<r.stage?'on':''}"></i>`).join('')}</div></div>`}).join(''):'<div class="empty">복습할 항목이 없습니다. 학습 게이트를 완료하면 복습 일정이 자동으로 붙습니다.</div>';
 
   const NOTICE={study:'',retry:'학습·기출 게이트가 닫히면 같은 날 열립니다. 틀린 몬스터만 다시 출현합니다.',review:'학습 범위 전체에서 출제된 보스가 한 마리 출현합니다. 문제를 한 판에서 100% 모두 맞혀야 추출됩니다.',exam:'기출 문항마다 몬스터가 한 마리씩 출현합니다. 틀린 몬스터는 오답 게이트로 넘어갑니다.'};
-  const BOARD=GATES.filter(g=>g.reg).map(g=>({d:regMD(g.reg),gr:g.gr,st:g.st,fn:famOf(g.subj),fc:famColor(g.subj),t:`${g.subj}/${g.ch} 게이트가 열렸습니다.`,b:NOTICE[g.kind]||''}));
-  $('qboard').innerHTML=BOARD.length?`<div class="recs">`+BOARD.map(x=>`<div class="rec bd ${x.st==='brk'||x.st==='crisis'?x.st:''}"><div class="qhead"><span class="qlab"${x.gr?` style="color:${GRADE_C[x.gr]};border-color:${GRADE_C[x.gr]}"`:''}>${esc(x.d)}</span>${x.fn?`<span class="qlab" style="color:${x.fc};border-color:${x.fc}">${esc(x.fn)}</span>`:''}<span style="font-size:14px">${esc(x.t)}</span></div>${x.b?`<div class="qdesc">${esc(x.b)}</div>`:''}<dl class="meta" style="margin:8px 0 0"><dt>게이트 보상</dt><dd>등급 판정 후 표시</dd></dl></div>`).join('')+`</div>`:'<div class="closed">오늘의 공고가 아직 붙지 않았습니다.</div>';
+  const KIND_NM={study:'학습',retry:'오답',wrong:'오답',review:'복습',exam:'기출'};
+  const BOARD=GATES.filter(g=>g.reg&&g.st!=='done').map(g=>({d:regMD(g.reg),gr:g.gr,st:g.st,fn:famOf(g.subj),fc:famColor(g.subj),k:KIND_NM[g.kind]||'',t:`${g.subj}/${g.ch} · ${KIND_NM[g.kind]||''} 게이트가 열렸습니다.`,b:NOTICE[g.kind]||''}));
+  $('qboard').innerHTML=BOARD.length?`<div class="recs">`+BOARD.map(x=>`<div class="rec bd ${x.st==='brk'||x.st==='crisis'?x.st:''}"><div class="qhead"><span class="qlab"${x.gr?` style="color:${GRADE_C[x.gr]};border-color:${GRADE_C[x.gr]}"`:''}>${esc(x.d)}</span>${x.fn?`<span class="qlab" style="color:${x.fc};border-color:${x.fc}">${esc(x.fn)}</span>`:''}<span style="font-size:14px">${esc(x.t)}</span></div>${x.b?`<div class="qdesc">${esc(x.b)}</div>`:''}<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px"><dl class="meta" style="margin:8px 0 0"><dt>종류</dt><dd>${esc(x.k)}</dd></dl><dl class="meta" style="margin:8px 0 0"><dt>보상</dt><dd>등급 판정 후 표시</dd></dl></div></div>`).join('')+`</div>`:'<div class="closed">오늘의 공고가 아직 붙지 않았습니다.</div>';
 
   $('asmsg').innerHTML=STATE.assoc.msg?`<div class="msg"><h4>월요일 지령</h4><p>${esc(STATE.assoc.msg)}</p></div>`:'<div class="closed">이번 주 지령이 아직 도착하지 않았습니다.</div>';
   $('asletter').innerHTML=STATE.assoc.letter?`<div class="letter"><p>${esc(STATE.assoc.letter)}</p></div>`:'<div class="closed">이번 달 서한이 아직 도착하지 않았습니다.</div>';

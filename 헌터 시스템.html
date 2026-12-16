@@ -952,7 +952,8 @@ let STATE=(()=>{try{const saved=localStorage.getItem(STORAGE_KEY);if(saved)retur
 const PORTRAIT_SLUG={'김예진':'yejin','한서율':'hanseoyul','남궁현':'namgunghyeon','오지현':'ojihyeon','방태석':'bangtaeseok','주해원':'juhaewon','백순':'baeksoon','도윤재':'doyoonjae'};
 const GH_IMG='https://ellena66.github.io/hunter-images/';
 const fixImgPaths=v=>{if(typeof v==='string')return /^img\/(?!scene-)[^/]+\.(jpe?g|png)$/i.test(v)?GH_IMG+v.slice(4).replace(/\.(jpe?g|png)$/i,'.webp'):v;if(Array.isArray(v))return v.map(fixImgPaths);if(v&&typeof v==='object'){for(const k in v)v[k]=fixImgPaths(v[k]);}return v};
-const fixPortraits=st=>{try{(st.npcs||[]).forEach(n=>{const sl=PORTRAIT_SLUG[n.name];if(sl){n.img='https://ellena66.github.io/hunter-images/'+sl+'_s.webp';n.big='https://ellena66.github.io/hunter-images/'+sl+'.webp'}})}catch(e){}try{fixImgPaths(st)}catch(e){}return st};
+const mergeOwned=st=>{['eqOwned','trOwned'].forEach(k=>{const base=(DEFAULT_STATE[k]||[]);const arr=(st[k]=st[k]||[]);base.forEach(d=>{const cur=arr.find(x=>x.no===d.no);if(!cur){arr.push(structuredClone(d));return}if(!cur.img||String(cur.img).startsWith('img/'))cur.img=d.img;if(d.big&&(!cur.big||String(cur.big).startsWith('img/')))cur.big=d.big})});return st};
+const fixPortraits=st=>{try{(st.npcs||[]).forEach(n=>{const sl=PORTRAIT_SLUG[n.name];if(sl){n.img='https://ellena66.github.io/hunter-images/'+sl+'_s.webp';n.big='https://ellena66.github.io/hunter-images/'+sl+'.webp'}})}catch(e){}try{mergeOwned(st)}catch(e){}try{fixImgPaths(st)}catch(e){}return st};
 fixPortraits(STATE);
 console.info('[헌터 시스템] 빌드 2026-12-16 초상 보정판 v5');
 const persistState=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(STATE))}catch(e){}};

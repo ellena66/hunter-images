@@ -232,6 +232,10 @@ const parseCanonRank=id=>{
   return -1;
 };
 
+const isLocked=id=>{
+  if (CONFIG.eventsUnlocked && CONFIG.eventsUnlocked.includes(id)) return false;
+  return !isSceneUnlocked(id);
+};
 const isSceneUnlocked=id=>{
   if(CONFIG.lastId==='ALL')return true;
   if((CONFIG.eventsUnlocked||[]).includes(id))return true;

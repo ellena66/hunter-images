@@ -1724,7 +1724,8 @@ const renderQuestsAndStudy=()=>{
   const pend=(STATE.npcs||[]).flatMap(p=>qOpen(p).map(q=>qRow(p,q)));
   $('qnpc').innerHTML=(nq.length?`<div class="recs">${nq.join('')}</div>`:'<div class="closed">진행 중인 인물 의뢰가 없습니다.</div>');
 
-  const GATES=(STATE.gates||[]).map(g=>{const copyG={...g};if(copyG.kind==='wrong')copyG.kind='retry';if(copyG.st==='open'&&copyG.reg<td)copyG.st=(-dn(copyG.reg)>=2)?'crisis':'brk';return copyG});
+  const KIND_CANON={study:'study',학습:'study',retry:'retry',wrong:'retry',오답:'retry',review:'review',복습:'review',exam:'exam',기출:'exam'};
+  const GATES=(STATE.gates||[]).map(g=>{const copyG={...g};copyG.kind=KIND_CANON[copyG.kind]||copyG.kind;if(copyG.st==='open'&&copyG.reg<td)copyG.st=(-dn(copyG.reg)>=2)?'crisis':'brk';return copyG});
   const ST_NM={half:'중단',open:'진행',brk:'브레이크',crisis:'위기',wait:'대기',done:'완료'};
   const GATE_SIDE={study:'',retry:'틀린 몬스터 재도전',review:'보스 1마리 · 100% 정답',exam:'기출 몬스터 출현'};
   const regMD=r=>{const[,m,d]=r.split('-');return `${+m}/${+d}`};
@@ -1742,9 +1743,10 @@ const renderQuestsAndStudy=()=>{
   $('rvlist').innerHTML=rvs.length?rvs.map(r=>{const k=dn(r.next);return `<div class="rv${k<=0?' due':''}"><div><b>${esc(r.subj)} · ${esc(r.ch)}</b><br><small>${r.stage}단계 · 다음 복습 ${md({d:r.next})}</small></div><span>${k<0?'밀림 '+(-k)+'일':k===0?'오늘':'D-'+k}</span><div class="stp">${Array.from({length:8},(_,i)=>`<i class="${i<r.stage?'on':''}"></i>`).join('')}</div></div>`}).join(''):'<div class="empty">복습할 항목이 없습니다. 학습 게이트를 완료하면 복습 일정이 자동으로 붙습니다.</div>';
 
   const NOTICE={study:'',retry:'학습·기출 게이트가 닫히면 같은 날 열립니다. 틀린 몬스터만 다시 출현합니다.',review:'학습 범위 전체에서 출제된 보스가 한 마리 출현합니다. 문제를 한 판에서 100% 모두 맞혀야 추출됩니다.',exam:'기출 문항마다 몬스터가 한 마리씩 출현합니다. 틀린 몬스터는 오답 게이트로 넘어갑니다.'};
-  const KIND_NM={study:'학습',retry:'오답',wrong:'오답',review:'복습',exam:'기출'};
-  const BOARD=GATES.filter(g=>g.reg&&g.st!=='done').map(g=>({d:regMD(g.reg),gr:g.gr,st:g.st,fn:famOf(g.subj),fc:famColor(g.subj),k:KIND_NM[g.kind]||'',t:`${g.subj}/${g.ch} · ${KIND_NM[g.kind]||''} 게이트가 열렸습니다.`,b:NOTICE[g.kind]||''}));
-  $('qboard').innerHTML=BOARD.length?`<div class="recs">`+BOARD.map(x=>`<div class="rec bd ${x.st==='brk'||x.st==='crisis'?x.st:''}"><div class="qhead"><span class="qlab"${x.gr?` style="color:${GRADE_C[x.gr]};border-color:${GRADE_C[x.gr]}"`:''}>${esc(x.d)}</span>${x.fn?`<span class="qlab" style="color:${x.fc};border-color:${x.fc}">${esc(x.fn)}</span>`:''}<span style="font-size:14px">${esc(x.t)}</span></div>${x.b?`<div class="qdesc">${esc(x.b)}</div>`:''}<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px"><dl class="meta" style="margin:8px 0 0"><dt>종류</dt><dd>${esc(x.k)}</dd></dl><dl class="meta" style="margin:8px 0 0"><dt>보상</dt><dd>등급 판정 후 표시</dd></dl></div></div>`).join('')+`</div>`:'<div class="closed">오늘의 공고가 아직 붙지 않았습니다.</div>';
+  const KIND_NM={study:'학습',retry:'오답',wrong:'오답',review:'복습',exam:'기출',학습:'학습',오답:'오답',복습:'복습',기출:'기출'};
+  const GATE_GOLD={E:40,D:60,C:80,B:120,A:160,S:200};
+  const BOARD=GATES.filter(g=>g.reg&&g.st!=='done').map(g=>({d:regMD(g.reg),gr:g.gr,st:g.st,fn:famOf(g.subj),fc:famColor(g.subj),k:KIND_NM[g.kind]||g.kind||'',rw:g.kind==='review'?'금화 350G · B~S급 상자 2개':(GATE_GOLD[g.gr]?`금화 ${GATE_GOLD[g.gr]}G`:'등급 판정 후 표시'),t:`${g.subj}/${g.ch} 게이트가 열렸습니다.`,b:NOTICE[g.kind]||''}));
+  $('qboard').innerHTML=BOARD.length?`<div class="recs">`+BOARD.map(x=>`<div class="rec bd ${x.st==='brk'||x.st==='crisis'?x.st:''}"><div class="qhead"><span class="qlab"${x.gr?` style="color:${GRADE_C[x.gr]};border-color:${GRADE_C[x.gr]}"`:''}>${esc(x.d)}</span>${x.fn?`<span class="qlab" style="color:${x.fc};border-color:${x.fc}">${esc(x.fn)}</span>`:''}<span style="font-size:14px">${esc(x.t)}</span></div>${x.b?`<div class="qdesc">${esc(x.b)}</div>`:''}<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px"><dl class="meta" style="margin:8px 0 0"><dt>종류</dt><dd>${esc(x.k)}</dd></dl><dl class="meta" style="margin:8px 0 0"><dt>보상</dt><dd>${esc(x.rw)}</dd></dl></div></div>`).join('')+`</div>`:'<div class="closed">오늘의 공고가 아직 붙지 않았습니다.</div>';
 
   $('asmsg').innerHTML=STATE.assoc.msg?`<div class="msg"><h4>월요일 지령</h4><p>${esc(STATE.assoc.msg)}</p></div>`:'<div class="closed">이번 주 지령이 아직 도착하지 않았습니다.</div>';
   $('asletter').innerHTML=STATE.assoc.letter?`<div class="letter"><p>${esc(STATE.assoc.letter)}</p></div>`:'<div class="closed">이번 달 서한이 아직 도착하지 않았습니다.</div>';

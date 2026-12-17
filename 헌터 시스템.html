@@ -650,8 +650,10 @@ const RACES=[
   {k:'dragon',n:'용종',s:'레드 게이트',c:'#ff5470'},
   {k:'statue',n:'석상',s:'이중 던전',c:'#b9c4d6'}
 ];
-const TIER=['하급종','중급종','상급종','희귀종','보스종'];
+const TIER=['하급','중급','상급','희귀','보스'];
 const RANKS=[['몬스터','#5b7099'],['일반','#9aa6b8'],['정예','#6fd38a'],['기사','#58b6ff'],['지휘관','#ffa24c'],['장군','#ff5a5a'],['원수','#f2c96b'],['대원수','#ffffff']];
+const PT_VAL=[0,5,10,15,20,30,40,50];
+const PT_TXT=o=>o.rank>=7?'최고 등급':`${o.pts||0}/${PT_VAL[o.rank]*2}pt`;
 const UNLOCK=['첫 추출 시 해금','기사 등급에서 해금','장군 등급에서 해금'];
 const RECU=['정예 등급에 이르면 열립니다','기사 등급에 이르면 열립니다','장군 등급에 이르면 열립니다'];
 const TRUST_PTS=[0,1,3,7,15,31];
@@ -880,9 +882,9 @@ const DEFAULT_STATE={
   stats:[['근력','STR',6],['체력','VIT',5],['지능','INT',4],['감각','SEN',3],['정신력','MEN',9],['통찰','INS',3]],
   inv:{'경험치 물약(소)':2,'변이의 향':2,'대기실의 찻잔':2,'맑은 샘물':1,'경험치 물약(대)':1,'안식의 모포':1,'안전지대의 결계석':2,'낯선 서고의 열쇠':1,'보물 조각':3,'D급 상자':3,'B급 상자':1,'E급 상자':1},
   own:{'S1-1-2':true,'S1-1-3':true,
- 41:{name:'저울의 기사',rank:1,count:1,img:'',cut:'',desc:'은빛 판금 갑옷, 황금 저울과 장창. 시련 던전을 지키는 세 기사 중 첫째로, 방법을 심판한다.',auth:['공정','복습 게이트(보스전) 정답 1개당 경험치 +1 (등급마다 +1)'],skills:[['심판의 저울','액티브','게이트 클리어 시 정답률 100%면 경험치 +20','저울이 기울며 빛의 창이 대상을 꿰뚫는다'],['균형의 진','패시브','디버프의 경험치 감소 완화 -5%p','발밑에 원형의 저울 문양 마법진이 펼쳐진다'],['최후 판결','액티브','단원 완주 시 감각 +2','장창을 높이 들어 하늘에서 눈부신 빛의 기둥을 내려꽂는다']],mem:['',''],src:'1차 전직 시련 던전'},
- 42:{name:'기록의 기사',rank:1,count:2,img:'',cut:'',desc:'흑철 갑옷, 묵직한 가죽 양장 서책과 쇠사슬. 세 기사 중 둘째로, 결과를 심판한다.',auth:['기록','복습·오답 게이트 문항 경험치 +3% (등급마다 +1%p)'],skills:[['기록 봉인','액티브','복습·오답 게이트 문항 20연속 정답 시 보물상자 +1','책을 펼치자 활자들이 쇠사슬이 되어 적을 결박한다'],['망각 거부','패시브','부상 그림자를 다시 복습하여 맞히면 경험치 +10','책장이 스스로 넘어가며 지워졌던 글자가 선명하게 되살아난다'],['연대기','패시브','정예 이상 그림자가 군단에 생길 때마다 지능 +1 추가','수천 장의 종이가 폭풍처럼 휘날리며 기사를 감싼다']],mem:['',''],src:'1차 전직 시련 던전'},
- 43:{name:'검의 기사',rank:1,count:3,img:'',cut:'',desc:'핏빛 진홍 갑옷, 거대한 대검. 세 기사 중 셋째로, 의미를 심판한다.',auth:['심판','치명타율 +3% (등급마다 +1%p)'],skills:[['진홍 일섬','액티브','복습 게이트(보스전) 첫 정답 치명타 확정','대검을 뽑는 순간 붉은 섬광이 허공을 일직선으로 가른다'],['검의 맹세','패시브','게이트 정답률 100% 올클리어 시 치명타율 +3%p','대검의 칼날에 새겨진 붉은 룬 문자가 차례로 타오른다'],['심판의 검무','액티브','주 1회 선언, 그날 모든 복습 게이트(보스전) 정답 전부 치명타','붉은 잔상을 남기며 수십 번의 맹렬한 참격을 한순간에 펼친다']],mem:['',''],src:'1차 전직 시련 던전'}},
+ 41:{pts:0,name:'저울의 기사',rank:1,count:1,img:'',cut:'',desc:'은빛 판금 갑옷, 황금 저울과 장창. 시련 던전을 지키는 세 기사 중 첫째로, 방법을 심판한다.',auth:['공정','복습 게이트(보스전) 정답 1개당 경험치 +1 (등급마다 +1)'],skills:[['심판의 저울','액티브','게이트 클리어 시 정답률 100%면 경험치 +20','저울이 기울며 빛의 창이 대상을 꿰뚫는다'],['균형의 진','패시브','디버프의 경험치 감소 완화 -5%p','발밑에 원형의 저울 문양 마법진이 펼쳐진다'],['최후 판결','액티브','단원 완주 시 감각 +2','장창을 높이 들어 하늘에서 눈부신 빛의 기둥을 내려꽂는다']],mem:['',''],src:'1차 전직 시련 던전'},
+ 42:{pts:5,name:'기록의 기사',rank:1,count:2,img:'',cut:'',desc:'흑철 갑옷, 묵직한 가죽 양장 서책과 쇠사슬. 세 기사 중 둘째로, 결과를 심판한다.',auth:['기록','복습·오답 게이트 문항 경험치 +3% (등급마다 +1%p)'],skills:[['기록 봉인','액티브','복습·오답 게이트 문항 20연속 정답 시 보물상자 +1','책을 펼치자 활자들이 쇠사슬이 되어 적을 결박한다'],['망각 거부','패시브','부상 그림자를 다시 복습하여 맞히면 경험치 +10','책장이 스스로 넘어가며 지워졌던 글자가 선명하게 되살아난다'],['연대기','패시브','정예 이상 그림자가 군단에 생길 때마다 지능 +1 추가','수천 장의 종이가 폭풍처럼 휘날리며 기사를 감싼다']],mem:['',''],src:'1차 전직 시련 던전'},
+ 43:{pts:0,name:'검의 기사',rank:2,count:3,img:'',cut:'',desc:'핏빛 진홍 갑옷, 거대한 대검. 세 기사 중 셋째로, 의미를 심판한다.',auth:['심판','치명타율 +3% (등급마다 +1%p)'],skills:[['진홍 일섬','액티브','복습 게이트(보스전) 첫 정답 치명타 확정','대검을 뽑는 순간 붉은 섬광이 허공을 일직선으로 가른다'],['검의 맹세','패시브','게이트 정답률 100% 올클리어 시 치명타율 +3%p','대검의 칼날에 새겨진 붉은 룬 문자가 차례로 타오른다'],['심판의 검무','액티브','주 1회 선언, 그날 모든 복습 게이트(보스전) 정답 전부 치명타','붉은 잔상을 남기며 수십 번의 맹렬한 참격을 한순간에 펼친다']],mem:['',''],src:'1차 전직 시련 던전'}},
   enc:{},
   varSlots:{},
   named:[],
@@ -1325,7 +1327,7 @@ const renderCodex=()=>{
     if(!o&&ENC[s.no])return `<button type="button" class="ent enc${sel===s.no?' sel':''}" data-no="${s.no}"><span class="por"><svg width="28" height="28" style="color:#5b7099" aria-hidden="true"><use href="#r-${s.race}"/></svg></span><span><span class="nm"><span class="no">#${pad(s.no)}</span>${esc(ENC[s.no].name)}</span><span class="row">${badge(s.race,18)}${tierTag(s.tier)}<span class="rk" style="color:#8597b5">조우</span></span></span></button>`;
     if(!o)return `<button type="button" class="ent unk${sel===s.no?' sel':''}" data-no="${s.no}"><span class="por"><span class="q">?</span></span><span><span class="nm"><span class="no">#${pad(s.no)}</span>???</span><span class="row">${badge(s.race,18)}${tierTag(s.tier)}</span></span></button>`;
     const rk=RANKS[o.rank];
-    return `<button type="button" class="ent${sel===s.no?' sel':''}" data-no="${s.no}"><span class="por" style="border-color:${rk[1]}">${safeImg(o.img,o.name,`<svg width="28" height="28" style="color:${r.c}" aria-hidden="true"><use href="#r-${s.race}"/></svg>`)}</span><span><span class="nm"><span class="no">#${pad(s.no)}</span>${esc(o.name)}</span><span class="row">${badge(s.race,18)}<span class="rk" style="color:${rk[1]}">${rk[0]}</span>${[0,1,2].map(i=>`<i class="sk${o.skills[i]?' on':''}"></i>`).join('')}<span class="cnt">×${o.count}</span></span></span></button>`;
+    return `<button type="button" class="ent${sel===s.no?' sel':''}" data-no="${s.no}"><span class="por" style="border-color:${rk[1]}">${safeImg(o.img,o.name,`<svg width="28" height="28" style="color:${r.c}" aria-hidden="true"><use href="#r-${s.race}"/></svg>`)}</span><span><span class="nm"><span class="no">#${pad(s.no)}</span>${esc(o.name)}</span><span class="row">${badge(s.race,18)}${tierTag(s.tier)}<span class="rk" style="color:${rk[1]}">${rk[0]}</span><span class="cnt">보유 ${o.count}</span></span><span class="row">${[0,1,2].map(i=>`<i class="sk${o.skills[i]?' on':''}"></i>`).join('')}<span class="cnt">${PT_TXT(o)}</span></span></span></button>`;
   };
   const vEntry=r=>{
     const v=VAR[r.k],id='v-'+r.k;
@@ -1362,7 +1364,7 @@ const renderCodex=()=>{
      <div class="sec"><h3>스킬</h3><div class="skl">${[0,1,2].map(i=>{const k=o.skills[i];return k?`<div class="skc"><span class="ic">${i+1}</span><div><b>${esc(k[0])}</b><span class="ty">${esc(k[1])}</span><p>${esc(k[2])}</p><p class="ds">${esc(k[3])}</p></div></div>`:`<div class="skc lk"><span class="ic">${i+1}</span><div><b>???</b><p class="ds">${UNLOCK[i]}</p></div></div>`}).join('')}</div></div>
      <div class="sec"><h3>종 기록</h3><div class="recs">${[0,1,2].map(i=>{const t=o.rec&&o.rec[i];return t?`<div class="rec"><span class="rn">${['Ⅰ','Ⅱ','Ⅲ'][i]}</span>${esc(t)}</div>`:`<div class="rec lk"><span class="rn">${['Ⅰ','Ⅱ','Ⅲ'][i]}</span>${RECU[i]}</div>`}).join('')}</div></div>
      <div class="sec"><h3>대표 기억</h3><div class="mem"><p>${esc(o.mem[0])}</p><p class="a">${esc(o.mem[1])}</p></div></div>
-     <div class="sec"><h3>기록</h3><dl class="meta"><dt>출처</dt><dd>${esc(o.src)}</dd><dt>다음 승급</dt><dd>${o.rank<7?RANKS[o.rank+1][0]+' — 승급 포인트 달성 시':'대원수'}</dd></dl></div>`;
+     <div class="sec"><h3>기록</h3><dl class="meta"><dt>출처</dt><dd>${esc(o.src)}</dd><dt>다음 승급</dt><dd>${o.rank<7?RANKS[o.rank+1][0]+' · '+PT_TXT(o):'대원수'}</dd></dl></div>`;
 };
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k||null;renderCodex()});
 $('ents').addEventListener('click',e=>{const b=e.target.closest('.ent');if(!b)return;const v=b.dataset.no;sel=v.startsWith('v-')?v:+v;renderCodex();if(innerWidth<920)$('det').scrollIntoView({behavior:'smooth',block:'start'})});

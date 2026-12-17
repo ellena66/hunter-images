@@ -286,6 +286,7 @@ const isSceneUnlocked=id=>{
   if(id.startsWith('BS-'))return (CONFIG.bossUnlocked||[]).includes(id);
   if(id.startsWith('I-'))return (CONFIG.interludeUnlocked||[]).includes(id);
   if(id.startsWith('DIARY'))return true;
+  if(id.startsWith('JR-')){const m=id.match(/^JR-(\d{3})-([1-6])$/);if(!m)return false;return jongUnlocked('JR-'+m[1],JONG_RANKS[+m[2]-1])}
   return false;
 };
 
@@ -330,9 +331,31 @@ const parseJong=txt=>{
   });
   return out;
 };
-const getJong=()=>{try{return parseJong(localStorage.getItem(JONG_STORE_KEY)||'')}catch(e){return {}}};
+const JONG_FAMS=['고블린 계열','악마 계열','엘프 계열','오크 계열','마수 계열','곤충 계열','망령 계열','거인 계열','기사 계열','용종 계열','석상 계열'];
+const JONG_STORY_KEY='HUNTER_JONG_STORY_V1';
+const parseStoryFile=txt=>{
+  const out={};let cur=null;
+  txt.replace(/\\(.)/g,'$1').replace(/\r\n/g,'\n').split('\n').forEach(line=>{
+    const m=line.match(/^##\s+#(\d{3})\s+(.+?)\s+—\s+[ⅠⅡⅢⅣⅤⅥⅦ]+\s+\((정예|기사|지휘관|장군|원수|대원수)\)\s*$/);
+    if(m){const k=m[1];out[k]=out[k]||{name:m[2].trim(),ranks:{}};out[k].ranks[m[3]]='';cur={k,r:m[3]};return}
+    if(cur)out[cur.k].ranks[cur.r]+=line+'\n';
+  });
+  Object.values(out).forEach(o=>Object.keys(o.ranks).forEach(r=>{o.ranks[r]=o.ranks[r].trim()}));
+  return out;
+};
+const getStory=()=>{try{return JSON.parse(localStorage.getItem(JONG_STORY_KEY)||'{}')}catch(e){return {}}};
+const getJong=()=>{
+  let sum={};try{sum=parseJong(localStorage.getItem(JONG_STORE_KEY)||'')}catch(e){}
+  const st=getStory(),J={};
+  for(let n=1;n<=55;n++){
+    const no=String(n).padStart(3,'0'),k='JR-'+no,s1=sum[no]||{},t=st[no]||{};
+    J[k]={name:s1.name||t.name||'미등록',fam:JONG_FAMS[Math.floor((n-1)/5)],ranks:s1.ranks||{},story:t.ranks||{}};
+  }
+  return J;
+};
+const jongText=(J,k,r)=>(J[k].story[r]||J[k].ranks[r]||'');
 const RANK_ORDER=['몬스터','일반','정예','기사','지휘관','장군','원수','대원수'];
-const jongOwnedRank=k=>{const sr=CONFIG.shadowRanks||{};let v=sr[k];if(v===undefined)v=sr[String(parseInt(k,10))];if(typeof v==='number')return RANK_ORDER[v]||'';return v||''};
+const jongOwnedRank=k=>{const no=String(k).replace(/^JR-/,'');const sr=CONFIG.shadowRanks||{};let v=sr[no];if(v===undefined)v=sr[String(parseInt(no,10))];if(typeof v==='number')return RANK_ORDER[v]||'';return v||''};
 const jongUnlocked=(k,r)=>{if(CONFIG.lastId==='ALL')return true;const have=RANK_ORDER.indexOf(jongOwnedRank(k));return have>=0&&have>=RANK_ORDER.indexOf(r)};
 const jongUnlockedCount=k=>JONG_RANKS.filter(r=>jongUnlocked(k,r)).length;
 
@@ -340,7 +363,7 @@ const renderLeftList=()=>{
   if(CUR_CAT==='jong'){
     const J=getJong();const keys=Object.keys(J);
     if(!keys.length){
-      $('eplist').innerHTML=`<div class="ep-box"><h2 style="margin:2px 2px 8px;font:400 18px 'Orbit',sans-serif">종 기록</h2><p style="color:var(--dim);font-size:13.5px;margin:6px 0">그림자_종기록.md 파일을 이곳에 끌어다 놓으면 표시됩니다.</p></div>`;
+      $('eplist').innerHTML=`<div class="ep-box"><h2 style="margin:2px 2px 8px;font:400 18px 'Orbit',sans-serif">종 기록</h2><p style="color:var(--dim);font-size:13.5px;margin:6px 0">종_기록_*.md 파일 또는 그림자_종기록.md 파일을 이곳에 끌어다 놓으면 표시됩니다.</p></div>`;
       return;
     }
     const fams=[...new Set(keys.map(k=>J[k].fam))];
@@ -354,8 +377,8 @@ const renderLeftList=()=>{
       keys.filter(k=>J[k].fam===f).map(k=>{
         const n=jongUnlockedCount(k);
         const hi=n?JONG_RANKS.filter(r=>jongUnlocked(k,r)).slice(-1)[0]:'';
-        const pic=n?safeImg(`${JONG_IMG}${String(k).padStart(3,'0')}_s.webp`,J[k].name,'<span class="q">?</span>'):'<span class="q">?</span>';
-        return `<button type="button" class="ent${n?'':' unk'}${CUR_KEY===k?' sel':''}" data-k="${k}"><span class="por">${pic}</span><span><span class="nm"><span class="no">#${k}</span>${n?esc(J[k].name):'???'}</span><span class="row">${n?`<span class="tier">${esc(hi)}</span>`:'<span class="tier">미해금</span>'}<span class="cnt">${n}/${JONG_RANKS.length}</span></span></span></button>`;
+        const pic=n?safeImg(`${JONG_IMG}${String(k).slice(3)}_s.webp`,J[k].name,'<span class="q">?</span>'):'<span class="q">?</span>';
+        return `<button type="button" class="ent${n?'':' unk'}${CUR_KEY===k?' sel':''}" data-k="${k}"><span class="por">${pic}</span><span><span class="nm"><span class="no">#${k.slice(3)}</span>${n?esc(J[k].name):'???'}</span><span class="row">${n?`<span class="tier">${esc(hi)}</span>`:'<span class="tier">미해금</span>'}<span class="cnt">${n}/${JONG_RANKS.length}</span></span></span></button>`;
       }).join('')+`</div></div>`).join('');
     $('eplist').innerHTML=`<div class="ep-box"><h2 style="margin:2px 2px 8px;font:400 18px 'Orbit',sans-serif">종 기록</h2>${chips}${cards}</div>`;
     return;
@@ -432,10 +455,10 @@ const renderReader=()=>{
     const J=getJong(),x=J[CUR_KEY];
     if(!x){$('reader').innerHTML=`<div style="padding:40px 10px;text-align:center;color:var(--dim)">종을 선택하십시오.</div>`;return}
     if(!JONG_RANKS.includes(CUR_SCENE_ID))CUR_SCENE_ID=JONG_RANKS.find(r=>jongUnlocked(CUR_KEY,r))||JONG_RANKS[0];
-    const curIdx=JONG_RANKS.indexOf(CUR_SCENE_ID),ok=jongUnlocked(CUR_KEY,CUR_SCENE_ID),txt=x.ranks[CUR_SCENE_ID]||'';
-    $('reader').innerHTML=`<h3>#${esc(CUR_KEY)} · ${esc(x.name)}</h3><div class="rt">${ok?esc(CUR_SCENE_ID)+' 직급':'??? (미해금)'}</div>`+
-      `<div class="sc-nav">${JONG_RANKS.map(r=>{const o=jongUnlocked(CUR_KEY,r);return `<button type="button" class="sc-pill ${o?'':'locked'}" data-sid="${r}" aria-pressed="${r===CUR_SCENE_ID}" ${o?'':'disabled'}><b>${esc(r)}</b>${o?'해금':'???'}</button>`}).join('')}</div>`+
-      (ok?`<article class="scn"><span class="id">#${esc(CUR_KEY)}</span><h5>${esc(x.name)} · ${esc(CUR_SCENE_ID)}</h5><div class="scn-body"><p>${txt?esc(txt):'기록 준비 중입니다.'}</p></div></article>`:`<div style="padding:40px;text-align:center;color:var(--dim)">아직 해금되지 않은 직급입니다. 해당 그림자의 직급이 올라가면 열람하실 수 있습니다.</div>`)+
+    const curIdx=JONG_RANKS.indexOf(CUR_SCENE_ID),ok=jongUnlocked(CUR_KEY,CUR_SCENE_ID),txt=jongText(J,CUR_KEY,CUR_SCENE_ID),stry=(x.story||{})[CUR_SCENE_ID]||'';
+    $('reader').innerHTML=`<h3>#${esc(CUR_KEY.slice(3))} · ${esc(x.name)}</h3><div class="rt">${ok?esc(CUR_SCENE_ID)+' 직급':'??? (미해금)'}</div>`+
+      `<div class="sc-nav">${JONG_RANKS.map(r=>{const o=jongUnlocked(CUR_KEY,r);return `<button type="button" class="sc-pill ${o?'':'locked'}" data-sid="${r}" aria-pressed="${r===CUR_SCENE_ID}" ${o?'':'disabled'}><b>${esc(CUR_KEY+'-'+(JONG_RANKS.indexOf(r)+1))}</b>${o?esc(r):'???'}</button>`}).join('')}</div>`+
+      (ok?`<article class="scn"><span class="id">${esc(CUR_KEY)}-${JONG_RANKS.indexOf(CUR_SCENE_ID)+1}</span><h5>${esc(x.name)} · ${esc(CUR_SCENE_ID)}</h5><div class="scn-body">${stry?formatBody(stry):(txt?'<p>'+esc(txt)+'</p>':'<p>기록 준비 중입니다.</p>')}</div></article>`:`<div style="padding:40px;text-align:center;color:var(--dim)">아직 해금되지 않은 직급입니다. 해당 그림자의 직급이 올라가면 열람하실 수 있습니다.</div>`)+
       `<div class="pager"><button class="btn" id="prevBtn" type="button" ${curIdx<=0?'disabled':''}>◀ 이전</button><span style="font-size:13px;color:var(--dim)">${curIdx+1} / ${JONG_RANKS.length}</span><button class="btn" id="nextBtn" type="button" ${curIdx>=JONG_RANKS.length-1||!jongUnlocked(CUR_KEY,JONG_RANKS[curIdx+1])?'disabled':''}>다음 ▶</button></div>`;
     if($('prevBtn'))$('prevBtn').onclick=()=>{if(curIdx>0){CUR_SCENE_ID=JONG_RANKS[curIdx-1];renderReader();window.scrollTo(0,0)}};
     if($('nextBtn'))$('nextBtn').onclick=()=>{if(curIdx<JONG_RANKS.length-1){CUR_SCENE_ID=JONG_RANKS[curIdx+1];renderReader();window.scrollTo(0,0)}};
@@ -480,6 +503,8 @@ const loadFiles=async files=>{
   const newItems=[];
   for(const f of files){
     const txt=await f.text();
+    const storyParsed=parseStoryFile(txt);
+    if(Object.keys(storyParsed).length){const st=getStory();Object.entries(storyParsed).forEach(([k,v])=>{st[k]={name:v.name,ranks:Object.assign({},(st[k]||{}).ranks||{},v.ranks)}});localStorage.setItem(JONG_STORY_KEY,JSON.stringify(st));continue}
     if(/종기록/.test(f.name)){localStorage.setItem(JONG_STORE_KEY,txt);continue}
     parseMarkdown(txt).forEach(s=>{SCENES_MAP.set(s.id,s);newItems.push(s)});
   }
@@ -504,7 +529,7 @@ const switchTab=tId=>{
     $('viewEp').hidden=false;$('viewChoice').hidden=true;$('viewDeduce').hidden=true;
     if(tId==='canon')CUR_KEY='P';
     else if(tId==='helper')CUR_KEY='H-백순';
-    else if(tId==='jong')CUR_KEY='001';else if(tId==='boss')CUR_KEY='BS-01';
+    else if(tId==='jong')CUR_KEY='JR-001';else if(tId==='boss')CUR_KEY='BS-01';
     else if(tId==='inter')CUR_KEY='I-01';
     else if(tId==='diary')CUR_KEY='DIARY';
     CUR_SCENE_ID='';renderLeftList();renderReader();

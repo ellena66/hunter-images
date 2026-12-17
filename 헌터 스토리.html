@@ -364,6 +364,7 @@ const safeImg=(src,alt,fallbackSvg,cls='')=>{
   const fb=esc(fallbackSvg);
   return `<img${cls?` class="${cls}"`:''} src="${esc(src)}" alt="${esc(alt)}" onerror="this.outerHTML=this.dataset.fb" data-fb="${fb}">`;
 };
+const sceneInSeason=(k,id)=>k==='E1'?id.startsWith('S1-E-'):k==='S1'?(id.startsWith('S1-')&&!id.startsWith('S1-E-')):id.startsWith(k+'-');
 const renderLeftList=()=>{
   if(CUR_CAT==='jong'){
     const J=getJong();const keys=Object.keys(J);
@@ -391,9 +392,10 @@ const renderLeftList=()=>{
   if(CUR_CAT==='canon'){
     const sMeta=[
       {k:'P',n:'프롤로그',sub:'이 지구의 역사',tot:9},
-      {k:'S1',n:'시즌 1',sub:'각성',tot:26},
+      {k:'S1',n:'시즌 1',sub:'각성',tot:22},
+      {k:'E1',n:'1차 전직',sub:'심판의 기사단',tot:4,from:'S1-E-1'},
       {k:'S2',n:'시즌 2',sub:'이중 던전',tot:35},
-      {k:'X2',n:'전직 이벤트',sub:'2차 전직',tot:4},
+      {k:'X2',n:'2차 전직',sub:'왕관과 방패',tot:4},
       {k:'S3',n:'시즌 3',sub:'감시과 요원 피살 사건',tot:38},
       {k:'S4',n:'시즌 4',sub:'두 개의 목소리',tot:40},
       {k:'S5',n:'시즌 5',sub:'계승 전쟁',tot:41}
@@ -401,9 +403,9 @@ const renderLeftList=()=>{
     const limRank=parseCanonRank(CONFIG.lastId);
     $('eplist').innerHTML=`<div class="ep-box"><h2 style="margin:2px 2px 8px;font:400 18px 'Orbit',sans-serif">본편</h2><div class="ep-grid">`+
       sMeta.map(m=>{
-        const scs=[...SCENES_MAP.values()].filter(s=>s.id.startsWith(m.k+'-'));
+        const scs=[...SCENES_MAP.values()].filter(s=>sceneInSeason(m.k,s.id));
         const unl=scs.filter(s=>isSceneUnlocked(s.id)).length;
-        const seasonStarted=unl>0||(m.k==='P'&&limRank>=1)||(m.k.startsWith('S')&&limRank>=parseInt(m.k.slice(1),10)*10000);
+        const seasonStarted=unl>0||(m.k==='P'&&limRank>=1)||(m.k.startsWith('S')&&limRank>=parseInt(m.k.slice(1),10)*10000)||(m.from&&limRank>=parseCanonRank(m.from));
         return `<button type="button" class="ss${seasonStarted?'':' lock'}" aria-pressed="${CUR_KEY===m.k}" data-k="${m.k}">
           <span class="sn">${m.n}</span><span class="sc">${unl} / ${m.tot}</span>
           <span class="st">${seasonStarted?m.sub:'???'}</span>
@@ -470,7 +472,8 @@ const renderReader=()=>{
     return;
   }
   let allInCat=[];
-  if(CUR_CAT==='canon'||CUR_CAT==='helper')allInCat=[...SCENES_MAP.values()].filter(s=>s.id.startsWith(CUR_KEY+'-'));
+  if(CUR_CAT==='canon')allInCat=[...SCENES_MAP.values()].filter(s=>sceneInSeason(CUR_KEY,s.id));
+  else if(CUR_CAT==='helper')allInCat=[...SCENES_MAP.values()].filter(s=>s.id.startsWith(CUR_KEY+'-'));
   else allInCat=SCENES_MAP.has(CUR_KEY)?[SCENES_MAP.get(CUR_KEY)]:[];
 
   if(!allInCat.length){

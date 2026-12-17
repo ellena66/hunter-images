@@ -82,6 +82,40 @@ body{
 .modal textarea{width:100%;min-height:180px;margin:10px 0;padding:10px;border-radius:5px;background:var(--p2);border:1px solid var(--line);color:var(--ink);font:12.5px ui-monospace,monospace}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e1a33;border:1px solid var(--sys);color:var(--ink);padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}.toast.show{opacity:1}
 @media(max-width:920px){.epv{grid-template-columns:1fr}}
+.jr{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.jr b{color:var(--gold);font-weight:500}.jr p{margin:6px 0 0;line-height:1.7}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 13.5px/1 "IBM Plex Sans KR",sans-serif;color:var(--ink);background:var(--p2);border:1px solid rgba(88,182,255,.18);border-radius:999px;padding:0 12px 0 7px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--sys);background:rgba(88,182,255,.16)}
+.chip small{color:var(--dim);font-size:12.5px}
+.grp{margin-top:14px}
+.grp h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:400 14px "Orbit",sans-serif;color:var(--dim)}
+.grp h4 small{margin-left:auto;font-family:"IBM Plex Sans KR",sans-serif;font-size:13px}
+.ents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ent{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;padding:8px 9px;border-radius:6px;background:var(--p2);border:1px solid rgba(88,182,255,.12);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.ent.sel{border-color:var(--vio);background:rgba(70,50,150,.3);box-shadow:none}
+.ent.unk .por{opacity:.7}
+.ent.unk .nm{color:#8597b5}
+.ent.enc .por{opacity:.85;border-style:dashed}
+.ent.enc .nm{color:#b3c3dd}
+.por{position:relative;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1d2846,#0a0f1d);border:2px solid #34466a;display:grid;place-items:center;overflow:hidden}
+.por img{width:100%;height:100%;object-fit:cover}
+.por .q{font:400 19px "Orbit",sans-serif;color:#3a5078}
+.ent.hid{border-style:dashed;border-color:rgba(166,139,255,.35);background:linear-gradient(135deg,rgba(40,24,90,.35),rgba(8,16,32,.85) 60%)}
+.ent.hid .por{border-color:#5a46a8;border-style:dashed}
+.ent.hid .por .q{color:#8f7be0}
+.ent.hid .nm{color:#b3a3f0}
+.ent .nm{display:flex;align-items:center;gap:6px;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ent .no{font:400 13px "Orbit",sans-serif;color:var(--dim)}
+.ent .row{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;align-items:center}
+.tier{font-size:12px;line-height:1;padding:4px 6px;border-radius:3px;color:var(--dim);border:1px solid rgba(143,163,192,.35)}
+.tier.rare{color:#ffd27a;border-color:rgba(255,210,122,.5)}
+.tier.boss{color:#ff8a8a;border-color:rgba(255,138,138,.5)}
+.tier.var{color:#c3b4ff;border-color:rgba(195,180,255,.5)}
+.rk{font:400 12px/1 "Orbit",sans-serif;padding:4px 6px;border-radius:3px;border:1px solid currentColor}
+.sk{width:13px;height:13px;border-radius:3px;border:1px solid #3c5682;background:#0b1428}
+.sk.on{background:var(--vio);border-color:var(--vio)}
+.cnt{font-size:13px;color:var(--dim);margin-left:auto}
+.ents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 </style>
 </head>
 <body>
@@ -98,6 +132,7 @@ body{
   <nav class="navtabs">
     <button id="tab-canon" aria-selected="true" type="button">본편</button>
     <button id="tab-helper" aria-selected="false" type="button">조력자</button>
+    <button id="tab-jong" aria-selected="false" type="button">종 기록</button>
     <button id="tab-boss" aria-selected="false" type="button">군단 열전</button>
     <button id="tab-inter" aria-selected="false" type="button">이면 기록</button>
     <button id="tab-diary" aria-selected="false" type="button">안식 일기</button>
@@ -280,7 +315,51 @@ const formatBody=raw=>raw.split(/\n{2,}/).map(b=>b.trim()).filter(Boolean).map(b
   return `<p${isDlg?' class="scn-dlg"':''}>${html}</p>`;
 }).join('');
 
+const JONG_STORE_KEY='HUNTER_JONG_TXT';
+const JONG_RANKS=['정예','기사','지휘관','장군','원수','대원수'];
+let JONG_FAM='all';
+const JONG_IMG='https://ellena66.github.io/hunter-images/shadow_';
+const parseJong=txt=>{
+  const out={};let fam='',cur=null;
+  txt.replace(/\\(.)/g,'$1').replace(/\r\n/g,'\n').split('\n').forEach(line=>{
+    let m;
+    if((m=line.match(/^##\s*\d+\.\s*(.+?계열)/))){fam=m[1];cur=null;return}
+    if((m=line.match(/^\*\s+\*\*#(\d{3})\s+(.+?)\*\*\s*$/))){
+      const k=m[1];if(!out[k])out[k]={name:m[2].replace(/:$/,'').trim(),fam,ranks:{}};cur=out[k];return}
+    if(cur&&(m=line.match(/^\s+\*\s+\*\*[^(]+\((정예|기사|지휘관|장군|원수|대원수)\):\*\*\s*(.+?)\s*$/)))cur.ranks[m[1]]=m[2];
+  });
+  return out;
+};
+const getJong=()=>{try{return parseJong(localStorage.getItem(JONG_STORE_KEY)||'')}catch(e){return {}}};
+const RANK_ORDER=['몬스터','일반','정예','기사','지휘관','장군','원수','대원수'];
+const jongOwnedRank=k=>{const sr=CONFIG.shadowRanks||{};let v=sr[k];if(v===undefined)v=sr[String(parseInt(k,10))];if(typeof v==='number')return RANK_ORDER[v]||'';return v||''};
+const jongUnlocked=(k,r)=>{if(CONFIG.lastId==='ALL')return true;const have=RANK_ORDER.indexOf(jongOwnedRank(k));return have>=0&&have>=RANK_ORDER.indexOf(r)};
+const jongUnlockedCount=k=>JONG_RANKS.filter(r=>jongUnlocked(k,r)).length;
+
 const renderLeftList=()=>{
+  if(CUR_CAT==='jong'){
+    const J=getJong();const keys=Object.keys(J);
+    if(!keys.length){
+      $('eplist').innerHTML=`<div class="ep-box"><h2 style="margin:2px 2px 8px;font:400 18px 'Orbit',sans-serif">종 기록</h2><p style="color:var(--dim);font-size:13.5px;margin:6px 0">그림자_종기록.md 파일을 이곳에 끌어다 놓으면 표시됩니다.</p></div>`;
+      return;
+    }
+    const fams=[...new Set(keys.map(k=>J[k].fam))];
+    const short=f=>f.replace(/\s*계열$/,'');
+    const famUnl=f=>keys.filter(k=>J[k].fam===f&&jongUnlockedCount(k)>0).length;
+    const famTot=f=>keys.filter(k=>J[k].fam===f).length;
+    const chips=`<div class="chips"><button type="button" class="chip" aria-pressed="${JONG_FAM==='all'}" data-f="all">전체<small>${keys.filter(k=>jongUnlockedCount(k)>0).length}/${keys.length}</small></button>`+
+      fams.map(f=>`<button type="button" class="chip" aria-pressed="${JONG_FAM===f}" data-f="${esc(f)}">${esc(short(f))}<small>${famUnl(f)}/${famTot(f)}</small></button>`).join('')+`</div>`;
+    const shown=JONG_FAM==='all'?fams:[JONG_FAM];
+    const cards=shown.map(f=>`<div class="grp"><h4>${esc(f)}<small>${famUnl(f)}/${famTot(f)}</small></h4><div class="ents">`+
+      keys.filter(k=>J[k].fam===f).map(k=>{
+        const n=jongUnlockedCount(k);
+        const hi=n?JONG_RANKS.filter(r=>jongUnlocked(k,r)).slice(-1)[0]:'';
+        const pic=n?safeImg(`${JONG_IMG}${String(k).padStart(3,'0')}_s.webp`,J[k].name,'<span class="q">?</span>'):'<span class="q">?</span>';
+        return `<button type="button" class="ent${n?'':' unk'}${CUR_KEY===k?' sel':''}" data-k="${k}"><span class="por">${pic}</span><span><span class="nm"><span class="no">#${k}</span>${n?esc(J[k].name):'???'}</span><span class="row">${n?`<span class="tier">${esc(hi)}</span>`:'<span class="tier">미해금</span>'}<span class="cnt">${n}/${JONG_RANKS.length}</span></span></span></button>`;
+      }).join('')+`</div></div>`).join('');
+    $('eplist').innerHTML=`<div class="ep-box"><h2 style="margin:2px 2px 8px;font:400 18px 'Orbit',sans-serif">종 기록</h2>${chips}${cards}</div>`;
+    return;
+  }
   if(CUR_CAT==='canon'){
     const sMeta=[
       {k:'P',n:'프롤로그',sub:'이 지구의 역사',tot:9},
@@ -349,6 +428,19 @@ const sceneImgHTML=s=>{
 };
 
 const renderReader=()=>{
+  if(CUR_CAT==='jong'){
+    const J=getJong(),x=J[CUR_KEY];
+    if(!x){$('reader').innerHTML=`<div style="padding:40px 10px;text-align:center;color:var(--dim)">종을 선택하십시오.</div>`;return}
+    if(!JONG_RANKS.includes(CUR_SCENE_ID))CUR_SCENE_ID=JONG_RANKS.find(r=>jongUnlocked(CUR_KEY,r))||JONG_RANKS[0];
+    const curIdx=JONG_RANKS.indexOf(CUR_SCENE_ID),ok=jongUnlocked(CUR_KEY,CUR_SCENE_ID),txt=x.ranks[CUR_SCENE_ID]||'';
+    $('reader').innerHTML=`<h3>#${esc(CUR_KEY)} · ${esc(x.name)}</h3><div class="rt">${ok?esc(CUR_SCENE_ID)+' 직급':'??? (미해금)'}</div>`+
+      `<div class="sc-nav">${JONG_RANKS.map(r=>{const o=jongUnlocked(CUR_KEY,r);return `<button type="button" class="sc-pill ${o?'':'locked'}" data-sid="${r}" aria-pressed="${r===CUR_SCENE_ID}" ${o?'':'disabled'}><b>${esc(r)}</b>${o?'해금':'???'}</button>`}).join('')}</div>`+
+      (ok?`<article class="scn"><span class="id">#${esc(CUR_KEY)}</span><h5>${esc(x.name)} · ${esc(CUR_SCENE_ID)}</h5><div class="scn-body"><p>${txt?esc(txt):'기록 준비 중입니다.'}</p></div></article>`:`<div style="padding:40px;text-align:center;color:var(--dim)">아직 해금되지 않은 직급입니다. 해당 그림자의 직급이 올라가면 열람하실 수 있습니다.</div>`)+
+      `<div class="pager"><button class="btn" id="prevBtn" type="button" ${curIdx<=0?'disabled':''}>◀ 이전</button><span style="font-size:13px;color:var(--dim)">${curIdx+1} / ${JONG_RANKS.length}</span><button class="btn" id="nextBtn" type="button" ${curIdx>=JONG_RANKS.length-1||!jongUnlocked(CUR_KEY,JONG_RANKS[curIdx+1])?'disabled':''}>다음 ▶</button></div>`;
+    if($('prevBtn'))$('prevBtn').onclick=()=>{if(curIdx>0){CUR_SCENE_ID=JONG_RANKS[curIdx-1];renderReader();window.scrollTo(0,0)}};
+    if($('nextBtn'))$('nextBtn').onclick=()=>{if(curIdx<JONG_RANKS.length-1){CUR_SCENE_ID=JONG_RANKS[curIdx+1];renderReader();window.scrollTo(0,0)}};
+    return;
+  }
   let allInCat=[];
   if(CUR_CAT==='canon'||CUR_CAT==='helper')allInCat=[...SCENES_MAP.values()].filter(s=>s.id.startsWith(CUR_KEY+'-'));
   else allInCat=SCENES_MAP.has(CUR_KEY)?[SCENES_MAP.get(CUR_KEY)]:[];
@@ -388,6 +480,7 @@ const loadFiles=async files=>{
   const newItems=[];
   for(const f of files){
     const txt=await f.text();
+    if(/종기록/.test(f.name)){localStorage.setItem(JONG_STORE_KEY,txt);continue}
     parseMarkdown(txt).forEach(s=>{SCENES_MAP.set(s.id,s);newItems.push(s)});
   }
   await saveScenesToDB(newItems); /* 브라우저 DB에 영구 저장 */
@@ -399,25 +492,25 @@ const dz=$('dropZone');
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};
 dz.ondragleave=()=>dz.classList.remove('over');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');loadFiles(e.dataTransfer.files)};
-$('eplist').onclick=e=>{const b=e.target.closest('button.ss');if(!b)return;CUR_KEY=b.dataset.k;CUR_SCENE_ID='';renderLeftList();renderReader()};
+$('eplist').onclick=e=>{const c=e.target.closest('button.chip');if(c){JONG_FAM=c.dataset.f;renderLeftList();return}const b=e.target.closest('button.ss,button.ent');if(!b)return;CUR_KEY=b.dataset.k;CUR_SCENE_ID='';renderLeftList();renderReader()};
 $('reader').onclick=e=>{const p=e.target.closest('button[data-sid]');if(!p)return;CUR_SCENE_ID=p.dataset.sid;renderReader()};
 
 const switchTab=tId=>{
   CUR_CAT=tId;
-  ['canon','helper','boss','inter','diary','choice','deduce'].forEach(t=>{const b=$('tab-'+t);if(b)b.setAttribute('aria-selected',t===tId)});
+  ['canon','helper','jong','boss','inter','diary','choice','deduce'].forEach(t=>{const b=$('tab-'+t);if(b)b.setAttribute('aria-selected',t===tId)});
   if(tId==='choice'){$('viewEp').hidden=true;$('viewChoice').hidden=false;$('viewDeduce').hidden=true;renderNotes();}
   else if(tId==='deduce'){$('viewEp').hidden=true;$('viewChoice').hidden=true;$('viewDeduce').hidden=false;renderNotes();}
   else{
     $('viewEp').hidden=false;$('viewChoice').hidden=true;$('viewDeduce').hidden=true;
     if(tId==='canon')CUR_KEY='P';
     else if(tId==='helper')CUR_KEY='H-백순';
-    else if(tId==='boss')CUR_KEY='BS-01';
+    else if(tId==='jong')CUR_KEY='001';else if(tId==='boss')CUR_KEY='BS-01';
     else if(tId==='inter')CUR_KEY='I-01';
     else if(tId==='diary')CUR_KEY='DIARY';
     CUR_SCENE_ID='';renderLeftList();renderReader();
   }
 };
-['canon','helper','boss','inter','diary','choice','deduce'].forEach(t=>{const b=$('tab-'+t);if(b)b.onclick=()=>switchTab(t)});
+['canon','helper','jong','boss','inter','diary','choice','deduce'].forEach(t=>{const b=$('tab-'+t);if(b)b.onclick=()=>switchTab(t)});
 
 $('openSaveBtn').onclick=()=>$('saveModal').hidden=false;
 $('closeSave').onclick=()=>$('saveModal').hidden=true;
@@ -425,7 +518,7 @@ $('applySave').onclick=()=>{
   const v=$('saveInput').value.trim();
   if(!v)CONFIG.lastId='ALL';
   else if(v.startsWith('{')){
-    try{const j=JSON.parse(v);CONFIG.lastId=j.lastStoryId||'S1-1-3';CONFIG.eventsUnlocked=j.eventsUnlocked||[];CONFIG.bossUnlocked=j.bossUnlocked||[];CONFIG.interludeUnlocked=(j.interludeUnlocked||[]).map(x=>x.id||x);CONFIG.helpersUnlocked=j.helpersUnlocked||[];CONFIG.choices=j.choices||[];CONFIG.deduce=j.deduce||[];}catch(e){CONFIG.lastId='S1-1-3'}
+    try{const j=JSON.parse(v);CONFIG.lastId=j.lastStoryId||'S1-1-3';CONFIG.eventsUnlocked=j.eventsUnlocked||[];CONFIG.bossUnlocked=j.bossUnlocked||[];CONFIG.interludeUnlocked=(j.interludeUnlocked||[]).map(x=>x.id||x);CONFIG.helpersUnlocked=j.helpersUnlocked||[];CONFIG.choices=j.choices||[];CONFIG.deduce=j.deduce||[];CONFIG.shadowRanks=j.shadowRanks||{};}catch(e){CONFIG.lastId='S1-1-3'}
   }else{CONFIG.lastId=v;}
   saveConfig();$('saveModal').hidden=true;
   updateStatus();renderLeftList();renderReader();renderNotes();toast('세이브가 연동되었습니다.');

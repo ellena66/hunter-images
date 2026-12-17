@@ -453,7 +453,7 @@ const renderLeftList=()=>{
 };
 
 const sceneImgHTML=s=>{
-  const src=EMBED_IMAGES[s.id]||s.img||('img/'+s.id+'.jpg');
+  const src=EMBED_IMAGES[s.id]||s.img||('https://ellena66.github.io/hunter-images/'+s.id+'.webp');
   return '<div class="scimg-wrap"><div class="scimg-ph"><span class="scimg-id">'+esc(s.id)+'</span><span>장면 일러스트 준비 중</span></div><img src="'+esc(src)+'" alt="'+esc(s.title)+'" loading="lazy" onerror="this.remove()"></div>';
 };
 

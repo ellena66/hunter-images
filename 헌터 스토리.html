@@ -359,6 +359,11 @@ const jongOwnedRank=k=>{const no=String(k).replace(/^JR-/,'');const sr=CONFIG.sh
 const jongUnlocked=(k,r)=>{if(CONFIG.lastId==='ALL')return true;const have=RANK_ORDER.indexOf(jongOwnedRank(k));return have>=0&&have>=RANK_ORDER.indexOf(r)};
 const jongUnlockedCount=k=>JONG_RANKS.filter(r=>jongUnlocked(k,r)).length;
 
+const safeImg=(src,alt,fallbackSvg,cls='')=>{
+  if(!src)return fallbackSvg;
+  const fb=esc(fallbackSvg);
+  return `<img${cls?` class="${cls}"`:''} src="${esc(src)}" alt="${esc(alt)}" onerror="this.outerHTML=this.dataset.fb" data-fb="${fb}">`;
+};
 const renderLeftList=()=>{
   if(CUR_CAT==='jong'){
     const J=getJong();const keys=Object.keys(J);

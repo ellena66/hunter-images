@@ -879,7 +879,10 @@ const DEFAULT_STATE={
   me:{lv:4,rank:'E',job:'없음',gold:2408,free:2,streak:15,state:'조절',xp:760,need:780,luck:2},
   stats:[['근력','STR',6],['체력','VIT',5],['지능','INT',4],['감각','SEN',3],['정신력','MEN',9],['통찰','INS',3]],
   inv:{'경험치 물약(소)':2,'변이의 향':2,'대기실의 찻잔':2,'맑은 샘물':1,'경험치 물약(대)':1,'안식의 모포':1,'안전지대의 결계석':2,'낯선 서고의 열쇠':1,'보물 조각':3,'D급 상자':3,'B급 상자':1,'E급 상자':1},
-  own:{'S1-1-2':true,'S1-1-3':true},
+  own:{'S1-1-2':true,'S1-1-3':true,
+ 41:{name:'저울의 기사',rank:1,count:1,img:'',cut:'',desc:'은빛 판금 갑옷, 황금 저울과 장창. 시련 던전을 지키는 세 기사 중 첫째로, 방법을 심판한다.',auth:['공정','복습 게이트(보스전) 정답 1개당 경험치 +1 (등급마다 +1)'],skills:[['심판의 저울','액티브','게이트 클리어 시 정답률 100%면 경험치 +20','저울이 기울며 빛의 창이 대상을 꿰뚫는다'],['균형의 진','패시브','디버프의 경험치 감소 완화 -5%p','발밑에 원형의 저울 문양 마법진이 펼쳐진다'],['최후 판결','액티브','단원 완주 시 감각 +2','장창을 높이 들어 하늘에서 눈부신 빛의 기둥을 내려꽂는다']],mem:['',''],src:'1차 전직 시련 던전'},
+ 42:{name:'기록의 기사',rank:1,count:2,img:'',cut:'',desc:'흑철 갑옷, 묵직한 가죽 양장 서책과 쇠사슬. 세 기사 중 둘째로, 결과를 심판한다.',auth:['기록','복습·오답 게이트 문항 경험치 +3% (등급마다 +1%p)'],skills:[['기록 봉인','액티브','복습·오답 게이트 문항 20연속 정답 시 보물상자 +1','책을 펼치자 활자들이 쇠사슬이 되어 적을 결박한다'],['망각 거부','패시브','부상 그림자를 다시 복습하여 맞히면 경험치 +10','책장이 스스로 넘어가며 지워졌던 글자가 선명하게 되살아난다'],['연대기','패시브','정예 이상 그림자가 군단에 생길 때마다 지능 +1 추가','수천 장의 종이가 폭풍처럼 휘날리며 기사를 감싼다']],mem:['',''],src:'1차 전직 시련 던전'},
+ 43:{name:'검의 기사',rank:1,count:3,img:'',cut:'',desc:'핏빛 진홍 갑옷, 거대한 대검. 세 기사 중 셋째로, 의미를 심판한다.',auth:['심판','치명타율 +3% (등급마다 +1%p)'],skills:[['진홍 일섬','액티브','복습 게이트(보스전) 첫 정답 치명타 확정','대검을 뽑는 순간 붉은 섬광이 허공을 일직선으로 가른다'],['검의 맹세','패시브','게이트 정답률 100% 올클리어 시 치명타율 +3%p','대검의 칼날에 새겨진 붉은 룬 문자가 차례로 타오른다'],['심판의 검무','액티브','주 1회 선언, 그날 모든 복습 게이트(보스전) 정답 전부 치명타','붉은 잔상을 남기며 수십 번의 맹렬한 참격을 한순간에 펼친다']],mem:['',''],src:'1차 전직 시련 던전'}},
   enc:{},
   varSlots:{},
   named:[],
@@ -901,7 +904,7 @@ const DEFAULT_STATE={
     {no:'사유-T1',g:'C',nm:'빈 답안지의 분리 인장',sell:250,qty:1,short:'여백에 찍으면 답이 둘로 나뉘는 인장',d:'흑철 몸체에 푸른 룬이 새겨진 직사각형 도장. 빈 답안지 위에 찍으면 흩어진 답을 두 갈래로 나눈다.',img:'https://ellena66.github.io/hunter-images/sayu-T1.webp',frag:false,ap:false,dAp:'감정 후 공명·정수 효과가 적용된다.',ef:'모든 과목 게이트 공명 +4%p 및 정수 +4%·+40G (미판매 소지 시)',hasClue:false,clueUnlocked:false,clueText:''}
   ],
   titles:[],
-  att:{year:2026,month:12,days:31,done:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
+  att:{year:2026,month:12,days:31,done:[1,2,3,4,5,6,7,8,9,10,11,12,13],streakClaimed:[5,10]},
   daylog:{
     1:{ty:'전력',cd:'기상·취침 미보고 · 피로도 6',ach:'일퀘 완료 3 · 게이트 0 · 완료 의뢰 0',rw:'XP 40 · 금화 40G · 근력 +2 · E급 상자(지도 조각) · 1칸 물약(소) 1',us:'지도 조각 1 사용',nr:'해금 기록 없음'},
     2:{ty:'조절(생리)',cd:'기상 08:17 · 취침 00:03 · 수분 1.5L 미실시',ach:'일퀘 완료 1 · 게이트 0 · 완료 의뢰 0',rw:'XP 10 · 금화 10G · 2칸 E급 상자(마석 조각 1)',us:'없음',nr:'해금 기록 없음'},
@@ -955,7 +958,8 @@ const PORTRAIT_SLUG={'김예진':'yejin','한서율':'hanseoyul','남궁현':'na
 const GH_IMG='https://ellena66.github.io/hunter-images/';
 const fixImgPaths=v=>{if(typeof v==='string')return /^img\/(?!scene-)[^/]+\.(jpe?g|png)$/i.test(v)?GH_IMG+v.slice(4).replace(/\.(jpe?g|png)$/i,'.webp'):v;if(Array.isArray(v))return v.map(fixImgPaths);if(v&&typeof v==='object'){for(const k in v)v[k]=fixImgPaths(v[k]);}return v};
 const mergeOwned=st=>{['eqOwned','trOwned'].forEach(k=>{const lk=k==='eqOwned'?'eqLegacyOwned':'trLegacyOwned';const arr=(st[k]=st[k]||[]);const larr=(st[lk]=st[lk]||[]);const legacyDefs=DEFAULT_STATE[lk]||[];legacyDefs.forEach(d=>{const hits=[...arr,...larr].filter(x=>x.no===d.no);const keep={};hits.forEach(h=>{if(h.on!==undefined)keep.on=h.on;if(h.qty!==undefined)keep.qty=h.qty});st[k]=arr.filter(x=>x.no!==d.no);st[lk]=larr.filter(x=>x.no!==d.no);st[lk].push(Object.assign(structuredClone(d),keep))});(DEFAULT_STATE[k]||[]).forEach(d=>{const cur=arr.find(x=>x.no===d.no);if(!cur){arr.push(structuredClone(d));return}if(!cur.img||String(cur.img).startsWith('img/'))cur.img=d.img;if(d.big&&(!cur.big||String(cur.big).startsWith('img/')))cur.big=d.big})});return st};
-const fixPortraits=st=>{try{(st.npcs||[]).forEach(n=>{const sl=PORTRAIT_SLUG[n.name];if(sl){n.img='https://ellena66.github.io/hunter-images/'+sl+'_s.webp';n.big='https://ellena66.github.io/hunter-images/'+sl+'.webp'}})}catch(e){}try{mergeOwned(st)}catch(e){}try{fixImgPaths(st)}catch(e){}return st};
+const mergeCodex=st=>{st.own=st.own||{};Object.keys(DEFAULT_STATE.own).forEach(k=>{const d=DEFAULT_STATE.own[k];if(typeof d==='object'&&!(st.own[k]&&typeof st.own[k]==='object'))st.own[k]=structuredClone(d)});if(st.att&&!Array.isArray(st.att.streakClaimed))st.att.streakClaimed=[5,10];return st};
+const fixPortraits=st=>{try{(st.npcs||[]).forEach(n=>{const sl=PORTRAIT_SLUG[n.name];if(sl){n.img='https://ellena66.github.io/hunter-images/'+sl+'_s.webp';n.big='https://ellena66.github.io/hunter-images/'+sl+'.webp'}})}catch(e){}try{mergeOwned(st)}catch(e){}try{mergeCodex(st)}catch(e){}try{fixImgPaths(st)}catch(e){}return st};
 fixPortraits(STATE);
 console.info('[헌터 시스템] 빌드 2026-12-16 초상 보정판 v5');
 const persistState=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(STATE))}catch(e){}};
@@ -1504,7 +1508,8 @@ const renderAtt=()=>{
     h+=`<button type="button" class="dc${wk===0?' sun':wk===6?' sat':''}${d===25?' hol':''}${big?' big':''}${real?' real':''}${d<=n?' got':''}${isT(d)?' today':''}" data-k="${d}" aria-label="${d}일 칸 보상: ${rs.map(r=>r.nm).join(', ')}"><span class="dn">${big?'★':''}${d}</span><span class="ri">${rs.map(r=>icon(r,rs.length>1?17:23)).join('')}</span>${d<=n?'<span class="ck">✓</span>':''}</button>`;
   }
   $('cal').innerHTML=h;
-  $('strk').innerHTML=[['5일','C급 상자 1',GC.C],['10일','B급 상자 1',GC.B],['20일','A급 상자 1',GC.A],['30일','S급 상자 1',GC.S],['완주','월간 마일스톤','#5fe0d0']].map(x=>`<div style="border-color:${x[2]};box-shadow:0 0 0 1px ${x[2]}55,0 0 14px ${x[2]}40"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const CLM=A.streakClaimed||[];
+  $('strk').innerHTML=[[5,'5일','C급 상자 1',GC.C],[10,'10일','B급 상자 1',GC.B],[20,'20일','A급 상자 1',GC.A],[30,'30일','S급 상자 1',GC.S],[null,'완주','월간 마일스톤','#5fe0d0']].map(x=>{const c=x[0]!==null&&CLM.includes(x[0]);return `<div class="${c?'got':''}" style="border-color:${x[3]};box-shadow:0 0 0 1px ${x[3]}55,0 0 14px ${x[3]}40;opacity:${c?.6:1}"><b>${x[1]}${c?' ✓':''}</b><span>${x[2]}${c?' · 수령 완료':''}</span></div>`}).join('');
 };
 bindTip($('cal'),'.dc[data-k]',t=>{
   const k=+t.dataset.k,A=STATE.att,d=STATE.daylog[k],ok=k<=A.done.length,rs=TRACK[k-1];
@@ -1730,7 +1735,7 @@ const renderQuestsAndStudy=()=>{
   $('qnpc').innerHTML=(nq.length?`<div class="recs">${nq.join('')}</div>`:'<div class="closed">진행 중인 인물 의뢰가 없습니다.</div>');
 
   const KIND_CANON={study:'study',학습:'study',retry:'retry',wrong:'retry',오답:'retry',review:'review',복습:'review',exam:'exam',기출:'exam'};
-  const GATES=(STATE.gates||[]).map(g=>{const copyG={...g};copyG.kind=KIND_CANON[copyG.kind]||copyG.kind;if(copyG.st==='open'&&copyG.reg<td)copyG.st=(-dn(copyG.reg)>=2)?'crisis':'brk';return copyG});
+  const GATES=(STATE.gates||[]).map(g=>{const copyG={...g};copyG.kind=KIND_CANON[copyG.kind]||copyG.kind;const grace=copyG.kind==='retry'?1:0;if(copyG.reg&&(copyG.st==='open'||(grace&&(copyG.st==='brk'||copyG.st==='crisis')))){const over=-dn(copyG.reg)-grace;if(over>=1)copyG.st=over>=2?'crisis':'brk';else if(grace)copyG.st='open';}return copyG});
   const ST_NM={half:'중단',open:'진행',brk:'브레이크',crisis:'위기',wait:'대기',done:'완료'};
   const GATE_SIDE={study:'',retry:'',review:'',exam:''};
   const regMD=r=>{const[,m,d]=r.split('-');return `${+m}/${+d}`};

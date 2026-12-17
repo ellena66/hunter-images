@@ -336,7 +336,7 @@ const JONG_STORY_KEY='HUNTER_JONG_STORY_V1';
 const parseStoryFile=txt=>{
   const out={};let cur=null;
   txt.replace(/\\(.)/g,'$1').replace(/\r\n/g,'\n').split('\n').forEach(line=>{
-    const m=line.match(/^##\s+#(\d{3})\s+(.+?)\s+—\s+[ⅠⅡⅢⅣⅤⅥⅦ]+\s+\((정예|기사|지휘관|장군|원수|대원수)\)\s*$/);
+    const m=line.match(/^##\s+(?:JR-\d{3}-[1-6]\s+\|\s+)?#(\d{3})\s+(.+?)\s+—\s+[ⅠⅡⅢⅣⅤⅥⅦ]+\s+\((정예|기사|지휘관|장군|원수|대원수)\)\s*$/);
     if(m){const k=m[1];out[k]=out[k]||{name:m[2].trim(),ranks:{}};out[k].ranks[m[3]]='';cur={k,r:m[3]};return}
     if(cur)out[cur.k].ranks[cur.r]+=line+'\n';
   });

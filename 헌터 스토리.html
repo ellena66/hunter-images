@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>헌터 스토리 리더</title>
+<title>헌터 스토리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet">
@@ -174,7 +174,7 @@ body{letter-spacing:-.005em;-webkit-font-smoothing:antialiased;font-feature-sett
 <body>
 <div class="wrap">
   <header class="win topbar">
-    <h1>헌터 스토리 리더</h1>
+    <h1>헌터 스토리</h1>
     <span id="statusTxt" style="font-size:13px;color:var(--dim)">불러오는 중...</span>
     <label class="btn" style="display:inline-block">스토리 파일 추가<input id="fileIn" type="file" multiple accept=".md,.txt" hidden></label>
     <button class="btn vio" id="openSaveBtn" type="button">세이브 JSON 연동</button>
@@ -561,7 +561,7 @@ const renderNotes=()=>{
 
 const updateStatus=()=>{
   const imgCount=Object.keys(EMBED_IMAGES).length;
-  $('statusTxt').textContent=`저장된 장면 ${SCENES_MAP.size}개 · 일러스트 ${imgCount}개 (해금: ${CONFIG.lastId||'전체'}) · 리더 01-02d`;
+  $('statusTxt').textContent=`저장된 장면 ${SCENES_MAP.size}개 · 일러스트 ${imgCount}개 (해금: ${CONFIG.lastId||'전체'}) · 01-02f`;
 };
 
 const loadFiles=async files=>{
@@ -576,6 +576,19 @@ const loadFiles=async files=>{
   await saveScenesToDB(newItems); /* 브라우저 DB에 영구 저장 */
   updateStatus();renderLeftList();renderReader();
   toast(jong&&!newItems.length?`종 기록 ${jong}건을 저장했습니다. 잠긴 항목은 세이브 연동 후 열립니다.`:newItems.length?`장면 ${newItems.length}개를 저장했습니다.`:'새로 저장된 본편·외전 장면이 없습니다. 제목 형식을 확인해 주세요.');
+};
+
+/* GitHub 저장소에 올린 .md 원문을 열 때마다 자동으로 불러온다 */
+const REPO_API='https://api.github.com/repos/ellena66/hunter-images/contents/';
+const loadRepoStories=async()=>{
+  try{
+    const res=await fetch(REPO_API,{cache:'no-store'});
+    if(!res.ok)throw new Error(res.status);
+    const list=(await res.json()).filter(x=>x.type==='file'&&/\.md$/i.test(x.name));
+    const got=await Promise.all(list.map(async x=>{const r=await fetch(x.download_url,{cache:'no-store'});if(!r.ok)return null;const t=await r.text();return {name:x.name.normalize('NFC'),text:async()=>t}}));
+    const files=got.filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    if(files.length)await loadFiles(files);
+  }catch(e){toast('원문을 자동으로 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.')}
 };
 
 $('fileIn').onchange=async e=>{await loadFiles([...e.target.files]);e.target.value=''}; /* 같은 파일 재선택 허용 */
@@ -653,6 +666,7 @@ const seedJong=()=>{try{
   builtin.forEach(x=>SCENES_MAP.set(x.id,x));
   if(builtin.length){try{await saveScenesToDB(builtin);localStorage.setItem(BUILTIN_KEY,'1')}catch(e){}}
   updateStatus();renderLeftList();renderReader();
+  await loadRepoStories();
 })();
 </script>
 </body>
